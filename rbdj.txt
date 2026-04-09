@@ -1,70 +1,641 @@
-// Basic Information
-valentineName: "Dhanya"                    // Your Valentine's name
-pageTitle: "Will You Be Mine? 💝" // Browser tab title
+<!doctype html>
 
-// Floating Background Elements
-floatingEmojis: {
-    hearts: ['❤️', '💖', '💝', '💗', '💓'],  // Heart emojis in background
-    bears: ['🧸', '🐻']                       // Bear emojis in background
-}
-
-// Questions and Buttons
-questions: {
-    first: {
-        text: "Do you like me?",                   // First question
-        yesBtn: "Yes",                             // Yes button text
-        noBtn: "No",                               // No button text
-        secretAnswer: "I don't like you, I love you! ❤️"  // Hidden message
-    },
-    second: {
-        text: "How much do you love me?",          // Second question
-        startText: "This much!",                   // Text before percentage
-        nextBtn: "Next ❤️"                         // Next button text
-    },
-    third: {
-        text: "Can I call you my boyfriend?",      // Final question
-        yesBtn: "Yes!",                            // Yes button text
-        noBtn: "No"                                // No button text
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Scan
+  <style>
+    :root{
+      --bg:#070707;
+      --bg2:#0d0d0d;
+      --panel:rgba(18,18,18,.72);
+      --panel2:rgba(255,255,255,.04);
+      --text:#f4efe6;
+      --muted:#b9b0a3;
+      --gold:#d7b46a;
+      --gold2:#f2d9a0;
+      --line:rgba(255,255,255,.08);
+      --shadow:0 30px 80px rgba(0,0,0,.55);
     }
-}
 
-// Love Meter Messages
-loveMessages: {
-    extreme: "WOOOOW You love me that much?? 🥰🚀💝",  // Shows above 5000%
-    high: "To infinity and beyond! 🚀💝",              // Shows above 1000%
-    normal: "And beyond! 🥰"                           // Shows above 100%
-}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(215,180,106,.12), transparent 28%),
+        radial-gradient(circle at 80% 80%, rgba(242,217,160,.08), transparent 24%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.04), transparent 45%),
+        linear-gradient(180deg, #050505 0%, #090909 100%);
+      color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
-// Final Celebration
-celebration: {
-    title: "Yay! I'm the luckiest person...",     // Celebration title
-    message: "Now come get your gift...",          // Celebration message
-    emojis: "🎁💖🤗💝💋❤️💕"                        // Celebration emojis
-}
+    .noise, .scanlines, .grid, .glow{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+    }
 
-// Website Colors
-colors: {
-    backgroundStart: "#ffafbd",      // Background gradient start
-    backgroundEnd: "#ffc3a0",        // Background gradient end
-    buttonBackground: "#ff6b6b",     // Button color
-    buttonHover: "#ff8787",          // Button hover color
-    textColor: "#ff4757"            // Text color
-}
+    .noise{
+      opacity:.05;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+      mix-blend-mode:screen;
+    }
 
-// Animation Settings
-animations: {
-    floatDuration: "15s",           // How long hearts float (10-20s)
-    floatDistance: "50px",          // Sideways movement (30-70px)
-    bounceSpeed: "0.5s",            // Bounce animation speed (0.3-0.7s)
-    heartExplosionSize: 1.5         // Final heart explosion size (1.2-2.0)
-}
+    .scanlines{
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,.02),
+        rgba(255,255,255,.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity:.25;
+    }
 
-// Music Settings
-music: {
-    enabled: true, // Music feature is enabled
-    autoplay: true, // Try to autoplay (note: some browsers may block this)
-    musicUrl: "YOUR_CLOUDINARY_URL_HERE", // Paste your music URL here
-    startText: "🎵 Play Music", // Button text to start music
-    stopText: "🔇 Stop Music", // Button text to stop music
-    volume: 0.5 // Volume level (0.0 to 1.0)
-}
+    .grid{
+      background:
+        linear-gradient(to right, transparent 0, transparent calc(50% - 1px), rgba(255,255,255,.03) calc(50% - 1px), rgba(255,255,255,.03) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(to bottom, transparent 0, transparent calc(50% - 1px), rgba(255,255,255,.03) calc(50% - 1px), rgba(255,255,255,.03) calc(50% + 1px), transparent calc(50% + 1px));
+      mask-image: radial-gradient(circle at center, black 0%, black 28%, transparent 72%);
+      opacity:.25;
+    }
+
+    .glow{
+      background:
+        radial-gradient(circle at 50% 45%, rgba(215,180,106,.14), transparent 0 18%, transparent 35%),
+radial-gradient(circle at 50% 50%, rgba(242,217,160,.08), transparent 0 22%, transparent 42%);
+      filter: blur(32px);
+      opacity:.8;
+      animation: floatGlow 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow{
+      0%{transform:translate3d(-1.2%, -1%, 0) scale(1)}
+      100%{transform:translate3d(1.2%, 1%, 0) scale(1.05)}
+    }
+
+    .app{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      position:relative;
+      width:min(920px, 100%);
+      min-height:min(700px, calc(100vh - 48px));
+      border:1px solid rgba(255,255,255,.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)),
+        linear-gradient(180deg, rgba(14,14,14,.9), rgba(10,10,10,.82));
+      box-shadow:var(--shadow);
+      border-radius:28px;
+      overflow:hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:22px 26px 0;
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+    }
+
+    .pill{
+      border:1px solid rgba(215,180,106,.22);
+      color:var(--gold2);
+      background:rgba(215,180,106,.08);
+padding:8px 12px;
+      border-radius:999px;
+      font-size:11px;
+      letter-spacing:.18em;
+    }
+
+    .content{
+      min-height:calc(min(700px, calc(100vh - 48px)) - 60px);
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .stage{
+      width:min(760px, 100%);
+      text-align:center;
+      padding:24px;
+      position:relative;
+    }
+
+    .eyebrow{
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:.34em;
+      font-size:11px;
+      margin-bottom:18px;
+    }
+
+    .headline{
+      margin:0;
+      font-size:clamp(28px, 5vw, 58px);
+      line-height:1.04;
+      letter-spacing:-.04em;
+      font-weight:600;
+      text-wrap:balance;
+    }
+
+    .sub{
+      margin:18px auto 0;
+      max-width:700px;
+      color:var(--muted);
+      font-size:clamp(15px, 2vw, 18px);
+      line-height:1.75;
+      text-wrap:pretty;
+    }
+
+    .scanner-wrap{
+      margin:34px auto 0;
+      width:min(560px, 100%);
+    }
+
+    .scanner-shell{
+      position:relative;
+      border-radius:999px;
+      padding:10px;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.09);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+      overflow:hidden;
+    }
+.scanner-track{
+      height:18px;
+      border-radius:999px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.02)),
+        linear-gradient(90deg, rgba(215,180,106,.12), rgba(242,217,160,.16));
+      overflow:hidden;
+      position:relative;
+    }
+
+    .scanner-track::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,.08) 0,
+        rgba(255,255,255,.08) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+      opacity:.22;
+      mix-blend-mode:screen;
+    }
+
+    .scanner-fill{
+      position:absolute;
+      inset:0 auto 0 0;
+      width:0%;
+      border-radius:999px;
+      background:
+        linear-gradient(90deg, #7d6634, var(--gold), var(--gold2));
+      box-shadow:0 0 18px rgba(215,180,106,.45), 0 0 38px rgba(242,217,160,.12);
+      transition:width .08s linear;
+    }
+
+    .scanner-glow{
+      position:absolute;
+      inset:-40px -40px auto -40px;
+      height:90px;
+      background:radial-gradient(circle at left center, rgba(242,217,160,.18), transparent 60%);
+      transform:translateX(-30%);
+      filter:blur(12px);
+      animation: sweep 2.2s linear infinite;
+      pointer-events:none;
+      opacity:.8;
+    }
+@keyframes sweep{
+      from{transform:translateX(-35%)}
+      to{transform:translateX(135%)}
+    }
+
+    .scanner-meta{
+      display:flex;
+      justify-content:space-between;
+      margin-top:12px;
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+
+    .small{
+      margin-top:16px;
+      font-size:12px;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+      color:rgba(215,180,106,.78);
+    }
+
+    .hidden{
+      opacity:0;
+      transform:translateY(8px) scale(.99);
+      pointer-events:none;
+    }
+
+    .visible{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      pointer-events:auto;
+      transition:opacity .65s ease, transform .65s ease;
+    }
+
+    .glitch-stage{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(circle at center, rgba(215,180,106,.12), transparent 20%),
+        linear-gradient(180deg, rgba(15,15,15,.86), rgba(7,7,7,.95));
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .35s ease;
+    }
+
+    .glitch-stage.on{opacity:1}
+
+    .glitch-box{
+      width:min(780px, calc(100% - 48px));
+      padding:34px 28px;
+      position:relative;
+    }
+
+    .glitch-text{
+font-size:clamp(22px, 3.3vw, 42px);
+      line-height:1.1;
+      letter-spacing:-.04em;
+      font-weight:600;
+      text-wrap:balance;
+      color:var(--text);
+      position:relative;
+      text-align:center;
+      text-shadow:
+        0 0 1px rgba(255,255,255,.9),
+        0 0 24px rgba(215,180,106,.12);
+      animation: jitter 1.2s steps(2,end) infinite;
+    }
+
+    .glitch-text::before,
+    .glitch-text::after{
+      content:attr(data-text);
+      position:absolute;
+      inset:0;
+      opacity:.75;
+      mix-blend-mode:screen;
+    }
+
+    .glitch-text::before{
+      transform:translate(2px,0);
+      color:#f4a7a7;
+      clip-path:inset(0 0 56% 0);
+      animation: glitch1 1s infinite linear alternate-reverse;
+    }
+
+    .glitch-text::after{
+      transform:translate(-2px,0);
+      color:#9ad7ff;
+      clip-path:inset(48% 0 0 0);
+      animation: glitch2 .8s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch1{
+      0%{transform:translate(2px,0)}
+      20%{transform:translate(4px,-1px)}
+      40%{transform:translate(1px,1px)}
+      60%{transform:translate(5px,0)}
+      80%{transform:translate(2px,-2px)}
+      100%{transform:translate(3px,1px)}
+    }
+
+    @keyframes glitch2{
+      0%{transform:translate(-2px,0)}
+      20%{transform:translate(-4px,1px)}
+40%{transform:translate(-1px,-1px)}
+      60%{transform:translate(-5px,0)}
+      80%{transform:translate(-2px,2px)}
+      100%{transform:translate(-3px,-1px)}
+    }
+
+    @keyframes jitter{
+      0%,100%{transform:translate3d(0,0,0) scale(1)}
+      50%{transform:translate3d(.3px,-.4px,0) scale(1.001)}
+    }
+
+    .pulse{
+      margin:24px auto 0;
+      width:160px;
+      height:160px;
+      border-radius:50%;
+      background:
+        radial-gradient(circle, rgba(242,217,160,.26), rgba(215,180,106,.12) 35%, transparent 68%);
+      filter:blur(0);
+      animation:pulse 1.4s ease-in-out infinite;
+      position:relative;
+    }
+
+    .pulse::before{
+      content:"";
+      position:absolute;
+      inset:22px;
+      border-radius:50%;
+      border:1px solid rgba(242,217,160,.3);
+      box-shadow:0 0 40px rgba(215,180,106,.22);
+    }
+
+    @keyframes pulse{
+      0%,100%{transform:scale(.92); opacity:.72}
+      50%{transform:scale(1.05); opacity:1}
+    }
+
+    .promise-stage{
+      text-align:left;
+      width:min(820px, 100%);
+      margin:0 auto;
+    }
+
+    .promise-card{
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius:24px;
+      padding:28px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .promise-head{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:22px;
+    }
+
+    .promise-title{
+      margin:0;
+      font-size:clamp(26px, 4vw, 44px);
+      line-height:1.06;
+      letter-spacing:-.04em;
+      font-weight:600;
+    }
+
+    .promise-kicker{
+      color:var(--gold);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.28em;
+      margin-top:6px;
+    }
+
+    .promise-list{
+      list-style:none;
+      margin:24px 0 0;
+      padding:0;
+      display:grid;
+      gap:14px;
+    }
+
+    .promise-item{
+      position:relative;
+      padding:18px 18px 18px 22px;
+      border-left:1px solid rgba(215,180,106,.35);
+      background:linear-gradient(90deg, rgba(215,180,106,.08), transparent 55%);
+      border-radius:0 16px 16px 0;
+      color:var(--text);
+      line-height:1.7;
+      font-size:clamp(15px, 2vw, 18px);
+      opacity:0;
+      transform:translateY(10px);
+      animation: rise .6s ease forwards;
+    }
+
+    .promise-item::before{
+      content:"";
+      position:absolute;
+      left:-5px;
+      top:24px;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+background:var(--gold2);
+      box-shadow:0 0 0 6px rgba(215,180,106,.08);
+    }
+
+    @keyframes rise{
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    .promise-item:nth-child(1){animation-delay:.1s}
+    .promise-item:nth-child(2){animation-delay:.2s}
+    .promise-item:nth-child(3){animation-delay:.3s}
+    .promise-item:nth-child(4){animation-delay:.4s}
+    .promise-item:nth-child(5){animation-delay:.5s}
+    .promise-item:nth-child(6){animation-delay:.6s}
+    .promise-item:nth-child(7){animation-delay:.7s}
+
+    .stage-switch{
+      position:absolute;
+      inset:0;
+      background:transparent;
+      pointer-events:none;
+    }
+
+    .flash{
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at center, rgba(242,217,160,.18), transparent 35%);
+      opacity:0;
+      transition:opacity .3s ease;
+    }
+
+    .flash.on{opacity:1}
+
+    .footer-note{
+      margin-top:22px;
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      text-align:center;
+    }
+
+    @media (max-width: 640px){
+      .card{border-radius:22px}
+      .topbar{padding:18px 18px 0}
+      .content{padding:16px}
+      .stage{padding:16px}
+      .promise-card{padding:22px}
+.scanner-meta{gap:10px; flex-direction:column; align-items:flex-start}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      , ::before, *::after{
+        animation-duration:.001ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.001ms !important;
+        scroll-behavior:auto !important;
+      }
+    }
+  
+
+<body>
+  <div class="noise">
+  <div class="scanlines">
+  <div class="grid">
+  <div class="glow">
+
+  <main class="app">
+    <section class="card" aria-label="interactive love site">
+      <div class="topbar">
+        <div>private tasting protocol
+        <div class="pill">chef-inspired sequence
+      
+
+      <div class="content">
+        <div class="stage">
+          <div id="scannerStage" class="visible">
+            <div class="eyebrow">stage 1 · the scanner
+            <h1 class="headline">hold still — i'm running a very private scan for rare sweetness, chef-level balance, and dangerous amounts of cute
+
+            <div class="scanner-wrap">
+              <div class="scanner-shell">
+                <div class="scanner-glow">
+                <div class="scanner-track">
+                  <div id="scannerFill" class="scanner-fill">
+                
+              
+              <div class="scanner-meta">
+<span>sweetness detection
+                <span id="scanPct">0%
+                <span>balance assessment
+              
+            
+
+            <div class="small">analysis in progress
+          
+
+          <div id="overloadStage" class="glitch-stage">
+            <div class="glitch-box">
+              <div class="eyebrow">stage 2 · overload
+              <div id="glitchText" class="glitch-text" data-text="warning: cuteness has exceeded the safe serving size. please breathe slowly and let the chef handle the aftermath">
+                warning: cuteness has exceeded the safe serving size. please breathe slowly and let the chef handle the aftermath
+              
+              <div class="pulse" aria-hidden="true">
+            
+          
+
+          <div id="promiseStage" class="hidden">
+            <div class="promise-stage">
+              <div class="promise-card">
+                <div class="promise-head">
+                  <div>
+                    <div class="eyebrow">stage 3 · the promises
+                    <h2 class="promise-title">quiet luxury, soft timing, and a chef who remembers every perfect bite
+                  
+                  <div class="promise-kicker">elegant commitments
+                
+
+                <ul class="promise-list">
+<li class="promise-item">i'll never let you eat bad sushi — only the kind that tastes like quiet luxury and arrives with perfect balance
+                  <li class="promise-item">i promise to keep your world fresh: clean flavors, soft moments, and zero low-quality energy
+                  <li class="promise-item">i'll treat your heart like fine omakase — carefully chosen, beautifully timed, and never rushed
+                  <li class="promise-item">i promise to season your days with warmth, precision, and just enough surprise to keep you smiling
+                  <li class="promise-item">i'll be the chef who knows your favorite bite before you say a word
+                  <li class="promise-item">no stale plates, no bad sushi, no careless love — only the highest standard, served with a soft touch
+                  <li class="promise-item">i promise to pair every sweet moment with something refined, like a perfect roll finished with gold leaf and a little mischief
+                
+              
+              <div class="footer-note">crafted in dark mode · gold accents · minimalist chef energy
+            
+          
+
+          <div id="flash" class="flash">
+        
+      
+    
+  
+
+  <script>
+    const scannerStage = document.getElementById('scannerStage');
+const overloadStage = document.getElementById('overloadStage');
+    const promiseStage = document.getElementById('promiseStage');
+    const scannerFill = document.getElementById('scannerFill');
+    const scanPct = document.getElementById('scanPct');
+    const flash = document.getElementById('flash');
+    const glitchText = document.getElementById('glitchText');
+
+    let progress = 0;
+    let phase = 1;
+    let start = performance.now();
+
+    function setStage(stage) {
+      if (stage === 1) {
+        scannerStage.classList.add('visible');
+        scannerStage.classList.remove('hidden');
+        overloadStage.classList.remove('on');
+        promiseStage.classList.add('hidden');
+      } else if (stage === 2) {
+        scannerStage.classList.add('hidden');
+        scannerStage.classList.remove('visible');
+        overloadStage.classList.add('on');
+        promiseStage.classList.add('hidden');
+        flash.classList.add('on');
+        setTimeout(() => flash.classList.remove('on'), 260);
+      } else if (stage === 3) {
+        scannerStage.classList.add('hidden');
+        overloadStage.classList.remove('on');
+        promiseStage.classList.remove('hidden');
+        promiseStage.classList.add('visible');
+      }
+    }
+
+    function scanLoop(now) {
+const elapsed = now - start;
+      if (phase === 1) {
+        progress = Math.min(100, elapsed / 34);
+        scannerFill.style.width = progress + '%';
+        scanPct.textContent = Math.floor(progress) + '%';
+
+        if (progress >= 100) {
+          phase = 2;
+          setStage(2);
+          setTimeout(() => {
+            phase = 3;
+            setStage(3);
+          }, 2500);
+        } else {
+          requestAnimationFrame(scanLoop);
+        }
+      }
+    }
+
+    function boot() {
+      setStage(1);
+      requestAnimationFrame(scanLoop);
+    }
+
+    glitchText.addEventListener('mouseenter', () => {
+      glitchText.style.filter = 'brightness(1.12) contrast(1.08)';
+    });
+
+    glitchText.addEventListener('mouseleave', () => {
+      glitchText.style.filter = '';
+    });
+
+    boot();
